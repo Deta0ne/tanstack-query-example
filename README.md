@@ -1,36 +1,207 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TanStack Query Öğrenme Projesi
 
-## Getting Started
+Bu proje, **TanStack Query** (React Query) kütüphanesinin farklı kullanım senaryolarını öğretmek amacıyla oluşturulmuş kapsamlı bir Next.js uygulamasıdır. Proje, gerçek dünya senaryolarında TanStack Query'nin nasıl kullanılacağını pratik örneklerle göstermektedir.
 
-First, run the development server:
+## 🚀 Özellikler
+
+### TanStack Query Kullanım Senaryoları
+
+-   **Temel Veri Çekme**: `useQuery` hook'u ile kullanıcı listesi
+-   **Koşullu Sorgular**: `enabled` parametresi ile dinamik sorgu çalıştırma
+-   **Veri Dönüştürme**: `select` fonksiyonu ile veri manipülasyonu
+-   **Hata Yönetimi**: Özel retry stratejileri ve hata yakalama
+-   **Arama Fonksiyonalitesi**: Dinamik arama sorguları
+-   **Sonsuz Scroll**: `useInfiniteQuery` ile sayfalama
+-   **Kullanıcı Detayları**: Parametreli sorgular ve cache yönetimi
+
+### Sayfalar ve Özellikler
+
+-   **Ana Sayfa** (`/`): Kullanıcı listesi ve temel TanStack Query kullanımı
+-   **Arama Sayfası** (`/search`): Dinamik arama ve filtreleme
+-   **Sonsuz Scroll** (`/infinite`): Sayfalama ve sonsuz yükleme
+-   **Kullanıcı Detayları** (`/users/[id]`): Parametreli sorgular ve ilişkili veriler
+
+## 🛠️ Teknolojiler
+
+-   **Next.js 15** - React framework
+-   **TanStack Query v5** - Veri yönetimi ve cache
+-   **TypeScript** - Tip güvenliği
+-   **Tailwind CSS** - Styling
+-   **JSONPlaceholder API** - Test verisi
+
+## 📦 Kurulum
+
+Projeyi klonlayın ve bağımlılıkları yükleyin:
+
+```bash
+npm install
+# veya
+yarn install
+# veya
+pnpm install
+```
+
+## 🚀 Çalıştırma
+
+Geliştirme sunucusunu başlatın:
 
 ```bash
 npm run dev
-# or
+# veya
 yarn dev
-# or
+# veya
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Tarayıcınızda [http://localhost:3000](http://localhost:3000) adresini açın.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📚 TanStack Query Öğrenme İçeriği
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Temel Kullanım (`useQuery`)
 
-## Learn More
+```typescript
+// hooks/useUsers.ts
+export const useUsers = () => {
+    return useQuery({
+        queryKey: ['users'],
+        queryFn: fetchUsers,
+        staleTime: 5 * 60 * 1000, // 5 dakika cache
+        select: (data) => {
+            // Veriyi dönüştür
+            return data.map((user) => ({
+                ...user,
+                displayName: `${user.name} (${user.email})`,
+            }));
+        },
+    });
+};
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 2. Koşullu Sorgular
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```typescript
+export const useUser = (id: number) => {
+    return useQuery({
+        queryKey: ['users', id],
+        queryFn: () => fetchUser(id),
+        enabled: !!id, // Sadece id varsa çalıştır
+        retry: (failureCount, error) => {
+            // Özel retry stratejisi
+            if (error?.message === 'Kullanıcı bulunamadı') {
+                return false;
+            }
+            return failureCount < 3;
+        },
+    });
+};
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3. Arama Fonksiyonalitesi
 
-## Deploy on Vercel
+```typescript
+export const useSearchUsers = (searchTerm: string = '') => {
+    return useQuery({
+        queryKey: ['users', 'search', searchTerm],
+        queryFn: () => searchUsers(searchTerm),
+        enabled: searchTerm.length > 0, // Sadece arama terimi varsa
+        staleTime: 60 * 1000, // 1 dakika cache
+    });
+};
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Sonsuz Scroll (`useInfiniteQuery`)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```typescript
+export const useInfinitePosts = () => {
+    return useInfiniteQuery({
+        queryKey: ['posts', 'infinite'],
+        queryFn: fetchPosts,
+        getNextPageParam: (lastPage, allPages) => {
+            return lastPage.length === 10 ? allPages.length + 1 : undefined;
+        },
+        initialPageParam: 1,
+    });
+};
+```
+
+## 🎯 Öğrenme Hedefleri
+
+Bu proje ile şunları öğreneceksiniz:
+
+1. **TanStack Query Temelleri**
+
+    - Query key'lerin doğru kullanımı
+    - Cache yönetimi ve stale time
+    - Loading ve error state'leri
+
+2. **Gelişmiş Özellikler**
+
+    - Veri dönüştürme (select)
+    - Koşullu sorgular (enabled)
+    - Özel retry stratejileri
+    - Query invalidation
+
+3. **Pratik Senaryolar**
+
+    - Arama ve filtreleme
+    - Sayfalama ve sonsuz scroll
+    - Parametreli sorgular
+    - İlişkili veri yönetimi
+
+4. **Performans Optimizasyonu**
+    - Cache stratejileri
+    - Background refetching
+    - Prefetching teknikleri
+
+## 📁 Proje Yapısı
+
+```
+src/
+├── app/                    # Next.js App Router sayfaları
+│   ├── page.tsx           # Ana sayfa
+│   ├── search/            # Arama sayfası
+│   ├── infinite/          # Sonsuz scroll sayfası
+│   └── users/[id]/        # Kullanıcı detay sayfası
+├── components/            # React bileşenleri
+│   ├── UserList.tsx       # Kullanıcı listesi
+│   ├── UserDetail.tsx     # Kullanıcı detayları
+│   ├── InfinitePosts.tsx  # Sonsuz scroll bileşeni
+│   └── search-input.tsx   # Arama input'u
+├── hooks/                 # TanStack Query hook'ları
+│   ├── useUsers.ts        # Kullanıcı sorguları
+│   ├── usePosts.ts        # Post sorguları
+│   └── useInfinitePosts.ts # Sonsuz scroll hook'u
+├── lib/                   # API fonksiyonları
+│   └── api.ts             # API çağrıları
+└── provider/              # Query provider
+    └── QueryProviders.tsx # TanStack Query provider
+```
+
+## 🔧 Geliştirme
+
+### TanStack Query DevTools
+
+Proje, geliştirme sırasında TanStack Query DevTools'u içerir. Bu araç ile:
+
+-   Query cache'ini inceleyebilirsiniz
+-   Query state'lerini görebilirsiniz
+-   Cache invalidation işlemlerini test edebilirsiniz
+
+### API Endpoints
+
+Proje, test verisi için [JSONPlaceholder](https://jsonplaceholder.typicode.com/) API'sini kullanır:
+
+-   `/users` - Kullanıcı listesi
+-   `/users/{id}` - Tek kullanıcı
+-   `/posts` - Post listesi
+-   `/posts?userId={id}` - Kullanıcının postları
+
+## 📖 Ek Kaynaklar
+
+-   [TanStack Query Dokümantasyonu](https://tanstack.com/query/latest)
+-   [Next.js Dokümantasyonu](https://nextjs.org/docs)
+-   [React Query Best Practices](https://tkdodo.eu/blog/practical-react-query)
+
+## 🤝 Katkıda Bulunma
+
+Bu proje eğitim amaçlıdır. Önerileriniz ve iyileştirmeleriniz için issue açabilirsiniz.
